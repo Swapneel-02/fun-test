@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Be My Valentine?</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Arial', sans-serif;
+            overflow: hidden;
+            /* Placeholder Cute GIF Background */
+            background: url('https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif') no-repeat center center fixed;
+            background-size: cover;
+        }
+
+        .overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(255, 255, 255, 0.6);
+            z-index: 1;
+        }
+
+        .container {
+            text-align: center;
+            position: relative;
+            z-index: 10; /* High z-index to stay above popped images */
+            background: rgba(255, 255, 255, 0.85);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            max-width: 90%;
+            transition: opacity 0.5s;
+        }
+
+        h1 {
+            color: #ff4d6d;
+            font-size: 2.5rem;
+            margin-bottom: 30px;
+        }
+
+        .btn-group {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        button {
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.2s;
+            font-weight: bold;
+        }
+
+        #yesBtn {
+            background-color: #ff4d6d;
+            color: white;
+            box-shadow: 0 4px 15px rgba(255, 77, 109, 0.4);
+        }
+
+        #yesBtn:hover {
+            transform: scale(1.1);
+            background-color: #e63950;
+        }
+
+        #noBtn {
+            background-color: #dedede;
+            color: #555;
+            position: relative; 
+        }
+
+        /* Celebration Screen Styles */
+        #celebration {
+            display: none;
+            text-align: center;
+            z-index: 20; /* Highest layer */
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .heart-symbol {
+            font-size: 100px;
+            animation: heartbeat 1.5s infinite;
+        }
+
+        .message {
+            font-size: 3rem;
+            color: #ff4d6d;
+            font-weight: bold;
+            margin-top: 20px;
+            text-shadow: 2px 2px 0px white;
+            white-space: nowrap;
+        }
+
+        @keyframes heartbeat {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+
+        /* Styles for the random popped-up images */
+        .pop-up-image {
+            position: absolute;
+            max-width: 200px;  /* Limit image size */
+            max-height: 200px;
+            border: 5px solid white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            z-index: 5; /* Behind the main text but above background */
+            opacity: 0;
+            transform: scale(0);
+            animation: popIn 0.6s forwards ease-out;
+        }
+
+        @keyframes popIn {
+            to {
+                opacity: 1;
+                transform: scale(1) rotate(var(--rotation));
+            }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="overlay"></div>
+
+    <div class="container" id="questionContainer">
+        <h1>Will You Be My Valentine?</h1>
+        <div class="btn-group">
+            <button id="yesBtn">Yes</button>
+            <button id="noBtn">No</button>
+        </div>
+    </div>
+
+    <div id="celebration">
+        <div class="heart-symbol">❤️</div>
+        <div class="message">I Knew It! <br>I Love You!</div>
+    </div>
+
+    <script>
+        const noBtn = document.getElementById('noBtn');
+        const yesBtn = document.getElementById('yesBtn');
+        const questionContainer = document.getElementById('questionContainer');
+        const celebration = document.getElementById('celebration');
+
+        // ==========================================
+        //  USER CONFIGURATION: INSERT YOUR IMAGES HERE
+        // ==========================================
+        const yourImages = [
+            'pic1.jpg',
+            'pic2.jpeg',
+            'pic3.jpeg' 
+        ];
+
+        // "No" Button Logic (Runs away)
+        function moveButton() {
+            const windowWidth = window.innerWidth;
+            const windowHeight = window.innerHeight;
+            const btnWidth = noBtn.offsetWidth;
+            const btnHeight = noBtn.offsetHeight;
+
+            // Random position
+            const randomX = Math.random() * (windowWidth - btnWidth - 50);
+            const randomY = Math.random() * (windowHeight - btnHeight - 50);
+
+            noBtn.style.position = 'fixed';
+            noBtn.style.left = randomX + 'px';
+            noBtn.style.top = randomY + 'px';
+        }
+
+        noBtn.addEventListener('mouseover', moveButton);
+        noBtn.addEventListener('click', (e) => { e.preventDefault(); moveButton(); });
+
+        // "Yes" Button Logic
+        yesBtn.addEventListener('click', () => {
+            // Hide the question box
+            questionContainer.style.display = 'none';
+            
+            // Show celebration text
+            celebration.style.display = 'block';
+            
+            // Trigger effects
+            showRandomImages();
+            createConfetti();
+        });
+
+        // Function to display random images
+        function showRandomImages() {
+            yourImages.forEach((imgSrc) => {
+                const img = document.createElement('img');
+                img.src = imgSrc;
+                img.classList.add('pop-up-image');
+
+                // Random Position
+                const x = Math.random() * (window.innerWidth - 200);
+                const y = Math.random() * (window.innerHeight - 200);
+                
+                // Random Rotation for fun
+                const rotation = (Math.random() * 40) - 20; // between -20deg and 20deg
+                img.style.setProperty('--rotation', `${rotation}deg`);
+
+                img.style.left = `${x}px`;
+                img.style.top = `${y}px`;
+
+                document.body.appendChild(img);
+            });
+        }
+
+        // Confetti Function (unchanged)
+        function createConfetti() {
+            const colors = ['#ff4d6d', '#ff8fa3', '#ffb3c1', '#fff0f3', '#ffc2d1'];
+            for (let i = 0; i < 50; i++) { // Reduced count slightly to not clutter with images
+                const confetti = document.createElement('div');
+                confetti.classList.add('confetti');
+                /* Minimal confetti styles for JS injection */
+                confetti.style.position = 'fixed';
+                confetti.style.width = '10px';
+                confetti.style.height = '10px';
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.top = '-10px';
+                confetti.style.zIndex = '0';
+                
+                document.body.appendChild(confetti);
+
+                confetti.animate([
+                    { transform: `translateY(0) rotate(0deg)`, opacity: 1 },
+                    { transform: `translateY(100vh) rotate(${Math.random() * 360}deg)`, opacity: 0 }
+                ], {
+                    duration: Math.random() * 2000 + 1500,
+                    iterations: Infinity
+                });
+            }
+        }
+    </script>
+</body>
+</html>
